@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en" data-beasties-container>
+<head><base href="/smartquizzes/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Quiz App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/mammoth@1.7.0/mammoth.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          keyframes: {
+            'fade-in-up': {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            'progress-bar': {
+              '0%': { width: '0%' },
+              '100%': { width: '100%' },
+            },
+            'celebrate-animation': {
+              '0%, 100%': {
+                transform: 'scale(1)',
+              },
+              '50%': {
+                transform: 'scale(1.05)',
+                boxShadow: '0 0 25px 15px rgba(250, 204, 21, 0.5)',
+              },
+            },
+            'float-up': {
+              '0%': { opacity: '0', transform: 'translateY(0) scale(0.5)' },
+              '25%': { opacity: '1', transform: 'translateY(-15px) scale(1)' },
+              '100%': { opacity: '0', transform: 'translateY(-60px) scale(1.2)' },
+            },
+            'fade-in-up-scale': {
+              '0%': { opacity: '0', transform: 'translateY(20px) scale(0.95)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+            },
+            'pulse-glow': {
+              '0%, 100%': { textShadow: '0 0 10px rgba(253, 224, 71, 0.4)' },
+              '50%': { textShadow: '0 0 25px rgba(253, 224, 71, 0.9)' },
+            }
+          },
+          animation: {
+            'fade-in-up': 'fade-in-up 0.5s ease-out forwards',
+            'progress-bar': 'progress-bar 1s ease-out forwards',
+            'celebrate': 'celebrate-animation 1s ease-out',
+            'float-up': 'float-up 2s ease-out forwards',
+            'fade-in-up-scale': 'fade-in-up-scale 0.4s ease-out forwards',
+            'pulse-glow': 'pulse-glow 1.5s ease-in-out',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .celebrate {
+      animation: celebrate-animation 1s ease-out;
+    }
+    @keyframes celebrate-animation {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+        boxShadow: 0 0 25px 15px rgba(250, 204, 21, 0.5);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "rxjs": "https://esm.sh/rxjs@^7.8.2?conditions=es2015",
+    "rxjs/operators": "https://esm.sh/rxjs@^7.8.2/operators?conditions=es2015",
+    "rxjs/ajax": "https://esm.sh/rxjs@^7.8.2/ajax?conditions=es2015",
+    "rxjs/webSocket": "https://esm.sh/rxjs@^7.8.2/webSocket?conditions=es2015",
+    "rxjs/testing": "https://esm.sh/rxjs@^7.8.2/testing?conditions=es2015",
+    "rxjs/fetch": "https://esm.sh/rxjs@^7.8.2/fetch?conditions=es2015",
+    "@angular/platform-browser": "https://esm.sh/@angular/platform-browser@^21.0.6?external=rxjs",
+    "@angular/common/http": "https://esm.sh/@angular/common@^21.0.6/http?external=rxjs",
+    "@angular/core": "https://esm.sh/@angular/core@^21.0.6?external=rxjs",
+    "@angular/common": "https://esm.sh/@angular/common@^21.0.6?external=rxjs",
+    "@angular/compiler": "https://esm.sh/@angular/compiler@^21.0.6?external=rxjs"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+  <app-root></app-root>
+<script src="main-KWEHFFVB.js" type="module"></script></body>
+</html>
