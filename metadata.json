@@ -1,0 +1,5 @@
+{
+  "name": "Smart Quiz App",
+  "description": "Create and take intelligent quizzes with ease. Upload a CSV of questions, configure your quiz, and test your knowledge. Features a modern UI, light/dark modes, and a responsive design.",
+  "requestFramePermissions": []
+}

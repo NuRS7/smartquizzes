@@ -1,0 +1,126 @@
+
+<div class="animate-fade-in-up">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-sky-500 to-purple-500 dark:from-sky-400 dark:to-purple-400">
+      Quiz Creator
+    </h1>
+    <button (click)="backToHome.emit()" class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+      &larr; Back to Home
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Left Panel: Upload and Settings -->
+    <div class="lg:col-span-1 flex flex-col gap-8">
+      <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-lg">
+        <h2 class="text-2xl font-semibold mb-4">1. Import Questions</h2>
+        <div 
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+          [class.border-sky-500]="isDragging()"
+          [class.bg-sky-50]="isDragging()"
+          [class.dark:bg-sky-900/50]="isDragging()"
+          class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-8 text-center cursor-pointer transition-colors"
+          (click)="fileInput.click()">
+          <input type="file" #fileInput (change)="onFileSelected($event)" accept=".csv,.docx" class="hidden">
+          <svg class="mx-auto h-12 w-12 text-slate-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            <span class="font-semibold text-sky-600 dark:text-sky-400">Click to upload</span> or drag and drop.
+          </p>
+          <p class="text-xs text-slate-500 dark:text-slate-500 mt-1">Supports .csv and .docx files</p>
+        </div>
+      </div>
+      
+      @if(error()) {
+        <div class="bg-red-100 dark:bg-red-900/50 border-l-4 border-red-500 text-red-700 dark:text-red-300 p-4 rounded-lg" role="alert">
+            <p class="font-bold">Error</p>
+            <p>{{ error() }}</p>
+        </div>
+      }
+
+      <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-lg">
+        <h2 class="text-2xl font-semibold mb-4">2. Quiz Settings</h2>
+        <div class="space-y-4">
+          <div>
+            <label for="quizTitle" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Quiz Title</label>
+            <input type="text" id="quizTitle" [value]="quizTitle()" (input)="quizTitle.set($any($event.target).value)" class="mt-1 block w-full bg-slate-100 dark:bg-slate-700 border-transparent rounded-md shadow-sm focus:ring-sky-500 focus:border-sky-500 sm:text-sm p-2">
+          </div>
+          <div>
+            <label for="timeLimit" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Time Limit (seconds, 0 for none)</label>
+            <input type="number" id="timeLimit" [value]="timeLimit()" (input)="timeLimit.set($any($event.target).valueAsNumber)" class="mt-1 block w-full bg-slate-100 dark:bg-slate-700 border-transparent rounded-md shadow-sm focus:ring-sky-500 focus:border-sky-500 sm:text-sm p-2">
+          </div>
+          <div>
+            <label for="points" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Points Per Question</label>
+            <input type="number" id="points" [value]="pointsPerQuestion()" (input)="pointsPerQuestion.set($any($event.target).valueAsNumber)" class="mt-1 block w-full bg-slate-100 dark:bg-slate-700 border-transparent rounded-md shadow-sm focus:ring-sky-500 focus:border-sky-500 sm:text-sm p-2">
+          </div>
+          <div class="flex items-center">
+            <input type="checkbox" id="shuffle" [checked]="shuffleQuestions()" (change)="shuffleQuestions.set($any($event.target).checked)" class="h-4 w-4 text-sky-600 border-slate-300 dark:border-slate-600 rounded focus:ring-sky-500 bg-slate-100 dark:bg-slate-700">
+            <label for="shuffle" class="ml-2 block text-sm text-slate-900 dark:text-slate-200">Shuffle Questions</label>
+          </div>
+          <div class="flex items-center">
+            <input type="checkbox" id="shuffleOptions" [checked]="shuffleOptions()" (change)="shuffleOptions.set($any($event.target).checked)" class="h-4 w-4 text-sky-600 border-slate-300 dark:border-slate-600 rounded focus:ring-sky-500 bg-slate-100 dark:bg-slate-700">
+            <label for="shuffleOptions" class="ml-2 block text-sm text-slate-900 dark:text-slate-200">Shuffle Answer Options</label>
+          </div>
+        </div>
+      </div>
+       <button (click)="generateHtmlQuiz()" [disabled]="questions().length === 0" class="w-full px-8 py-4 bg-sky-600 text-white rounded-lg font-semibold text-lg hover:bg-sky-700 disabled:bg-slate-400 disabled:cursor-not-allowed transform hover:scale-105 transition-all duration-300 shadow-lg">
+        Generate HTML Quiz
+      </button>
+    </div>
+
+    <!-- Right Panel: Questions Configuration -->
+    <div class="lg:col-span-2">
+       <h2 class="text-2xl font-semibold mb-4 text-slate-800 dark:text-slate-200">3. Configure Questions ({{ questions().length }})</h2>
+      @if (questions().length > 0) {
+        <div class="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
+          @for (question of questions(); track question.id) {
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-md transition-all">
+              <!-- Header with Question Text and Type Selector -->
+              <div class="flex justify-between items-start mb-4 gap-4">
+                  <div class="flex-grow">
+                      <label class="block text-xs font-medium text-slate-500 dark:text-slate-400">Question Text</label>
+                      <input type="text" [value]="question.text" (input)="updateField(question.id, 'text', $any($event.target).value)" class="text-lg font-semibold w-full bg-transparent border-b border-slate-200 dark:border-slate-700 focus:border-sky-500 outline-none transition">
+                  </div>
+                  <div>
+                      <label class="block text-xs font-medium text-slate-500 dark:text-slate-400">Question Type</label>
+                      <select [value]="question.type" (change)="updateField(question.id, 'type', $any($event.target).value)" class="mt-1 text-sm bg-slate-100 dark:bg-slate-700 rounded p-2 border border-slate-200 dark:border-slate-600 focus:ring-sky-500 focus:border-sky-500">
+                          <option value="SINGLE">Single Choice</option>
+                          <option value="MULTIPLE">Multiple Choice</option>
+                          <option value="TRUE_FALSE">True/False</option>
+                      </select>
+                  </div>
+              </div>
+              
+              <!-- Options and Correct Answer Selection -->
+              <div class="space-y-2 mt-4">
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Options & Correct Answer</label>
+                @for (option of question.options; track $index) {
+                  <div class="flex items-center bg-slate-50 dark:bg-slate-700/50 p-2 rounded-md">
+                    <input 
+                      [type]="question.type === 'SINGLE' || question.type === 'TRUE_FALSE' ? 'radio' : 'checkbox'" 
+                      [name]="'correct-answer-' + question.id" 
+                      [checked]="isCorrect(question, $index)"
+                      (change)="updateCorrectAnswer(question.id, $event, $index)"
+                      class="h-4 w-4 text-sky-600 border-slate-300 focus:ring-sky-500 shrink-0">
+                    <input type="text" [value]="option" [disabled]="question.type === 'TRUE_FALSE'" (input)="updateField(question.id, 'option', $any($event.target).value, $index)" class="ml-3 block w-full text-sm text-slate-700 dark:text-slate-300 bg-transparent outline-none border-b border-transparent focus:border-sky-500 disabled:text-slate-400 dark:disabled:text-slate-500 disabled:cursor-not-allowed">
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="flex flex-col items-center justify-center h-full border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-12 text-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+          <p class="mt-4 text-lg font-semibold text-slate-700 dark:text-slate-300">No questions yet</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Upload a CSV or DOCX file to get started.</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

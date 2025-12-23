@@ -1,0 +1,51 @@
+
+<div class="flex flex-col items-center justify-center min-h-[80vh] text-center animate-fade-in-up">
+  <div class="absolute inset-0 -z-10 overflow-hidden">
+    <div class="absolute top-0 left-0 w-96 h-96 bg-sky-300/30 dark:bg-sky-500/20 rounded-full filter blur-3xl opacity-50 animate-pulse"></div>
+    <div class="absolute bottom-1/2 left-1/2 w-96 h-96 bg-red-300/30 dark:bg-red-500/20 rounded-full filter blur-3xl opacity-50 animate-pulse animation-delay-2000"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 bg-purple-300/30 dark:bg-purple-500/20 rounded-full filter blur-3xl opacity-50 animate-pulse animation-delay-4000"></div>
+  </div>
+
+  <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-sky-500 via-red-500 to-purple-500 dark:from-sky-400 dark:via-red-400 dark:to-purple-400 pb-4">
+    Your Personal Learning Toolkit
+  </h1>
+  <p class="mt-4 max-w-3xl text-lg md:text-xl text-slate-600 dark:text-slate-400">
+    Instantly create interactive quizzes, beautiful flashcards, or exciting team-based games from your documents.
+  </p>
+  
+  <div class="mt-10 w-full max-w-6xl grid grid-cols-1 md:grid-cols-3 gap-8">
+    <!-- Quizzes Card -->
+    <div (click)="createQuiz.emit()" class="group relative bg-white dark:bg-slate-800/80 backdrop-blur-sm p-8 rounded-2xl shadow-lg cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-2">
+      <div class="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">&rarr;</div>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-4 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+      </svg>
+      <h2 class="text-2xl font-bold">Create a Quiz</h2>
+      <p class="text-slate-600 dark:text-slate-400 mt-2">Test knowledge with multiple choice, true/false, and more.</p>
+    </div>
+
+    <!-- Jeopardy Card -->
+    <div (click)="playJeopardy.emit()" class="group relative bg-white dark:bg-slate-800/80 backdrop-blur-sm p-8 rounded-2xl shadow-lg cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-2">
+      <div class="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">&rarr;</div>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-4 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" />
+      </svg>
+      <h2 class="text-2xl font-bold">Play Jeopardy</h2>
+      <p class="text-slate-600 dark:text-slate-400 mt-2">Compete in teams with this classic answer-and-question game.</p>
+    </div>
+    
+    <!-- Flashcards Card -->
+    <div (click)="createFlashcards.emit()" class="group relative bg-white dark:bg-slate-800/80 backdrop-blur-sm p-8 rounded-2xl shadow-lg cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-2">
+      <div class="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">&rarr;</div>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-4 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2H5a2 2 0 00-2 2v2m14 0h-2M5 11H3" />
+      </svg>
+      <h2 class="text-2xl font-bold">Create Flashcards</h2>
+      <p class="text-slate-600 dark:text-slate-400 mt-2">Memorize key terms and concepts with interactive, flippable cards.</p>
+    </div>
+  </div>
+
+  <button (click)="viewDemo.emit()" class="mt-12 px-8 py-3 bg-transparent border-2 border-slate-800 dark:border-white text-slate-800 dark:text-white rounded-lg font-semibold text-lg hover:bg-slate-800 dark:hover:bg-white hover:text-white dark:hover:text-slate-900 transform hover:scale-105 transition-all duration-300 shadow-lg">
+    View Demo Quiz
+  </button>
+</div>
