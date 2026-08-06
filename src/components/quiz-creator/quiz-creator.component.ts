@@ -131,6 +131,7 @@ export class QuizCreatorComponent {
   }
   
   private parseDocxHtml(html: string) {
+    this.error.set(null);
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = html;
 
@@ -150,14 +151,21 @@ export class QuizCreatorComponent {
       return;
     }
 
-    const normalizedText = rawText.replace(/\xa0/g, ' ').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-    const lines = normalizedText.split('\n');
+    let text = rawText.replace(/\xa0/g, ' ').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+    // Automatically insert line breaks before inline option markers like B), C), D), E), Б), В), 2)
+    // e.g. "A) Option 1 B) Option 2 C) Option 3" -> "A) Option 1\nB) Option 2\nC) Option 3"
+    text = text.replace(/([^\n])\s*([\+\*]?\s*[a-zA-ZА-Яа-яЁё]\s*[\.\)]|\d+\))\s+/g, '$1\n$2 ');
+
+    // Automatically insert line breaks before inline question numbers like "52. "
+    text = text.replace(/([^\n])\s*(\d+[\.\:]|Вопрос\s*\d+[\.\:]?|Question\s*\d+[\.\:]?)\s+/gi, '$1\n$2 ');
+
+    const lines = text.split('\n');
 
     const parsedQuestions: Question[] = [];
     let currentQuestion: { text: string; options: string[]; correctAnswers: number[] } | null = null;
     let questionIdCounter = 1;
 
-    // Matches numbers like "51. ", "1. ", "Вопрос 1: ", "Question 12."
     const questionNumberRegex = /^\s*(\d+[\.\:]|Вопрос\s*\d+[\.\:]?|Question\s*\d+[\.\:]?)\s+/i;
 
     const isOptionLine = (line: string): { isOption: boolean; cleanOption: string; isCorrect: boolean } => {
@@ -172,11 +180,10 @@ export class QuizCreatorComponent {
         textToTest = textToTest.replace(/^[\+\*]\s*/, '');
       }
 
-      // Option markers: A), B), C), D), E), a., b., А), В), Г) (Latin & Cyrillic), 1), 2), -, *, •
       const optionMarkerRegex = /^([a-zA-ZА-Яа-яЁё]\s*[\.\)]|\d+\)|[-*•])[\s\+\*]*/;
 
       if (optionMarkerRegex.test(textToTest)) {
-        if (/^([a-zA-ZА-Яа-яЁё]\s*[\.\)]|\d+\))\s*[\*\+]/.test(textToTest)) {
+        if (/^([a-zA-ZА-Яа-яЁё][\.\)]|\d+\))\s*[\*\+]/.test(textToTest)) {
           isCorrect = true;
         }
         const cleanOption = textToTest.replace(optionMarkerRegex, '').trim();
@@ -191,8 +198,9 @@ export class QuizCreatorComponent {
       if (!line) continue;
 
       const optionInfo = isOptionLine(line);
+      const isOption = currentQuestion !== null && optionInfo.isOption;
 
-      if (optionInfo.isOption && currentQuestion) {
+      if (isOption && currentQuestion) {
         currentQuestion.options.push(optionInfo.cleanOption);
         if (optionInfo.isCorrect) {
           currentQuestion.correctAnswers.push(currentQuestion.options.length - 1);
