@@ -21,16 +21,36 @@
           [class.border-sky-500]="isDragging()"
           [class.bg-sky-50]="isDragging()"
           [class.dark:bg-sky-900/50]="isDragging()"
-          class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-8 text-center cursor-pointer transition-colors"
+          class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-6 text-center cursor-pointer transition-colors"
           (click)="fileInput.click()">
-          <input type="file" #fileInput (change)="onFileSelected($event)" accept=".csv,.docx" class="hidden">
-          <svg class="mx-auto h-12 w-12 text-slate-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+          <input type="file" #fileInput (change)="onFileSelected($event)" accept=".csv,.docx,.txt" class="hidden">
+          <svg class="mx-auto h-10 w-10 text-slate-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
             <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
           </svg>
           <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
             <span class="font-semibold text-sky-600 dark:text-sky-400">Click to upload</span> or drag and drop.
           </p>
-          <p class="text-xs text-slate-500 dark:text-slate-500 mt-1">Supports .csv and .docx files</p>
+          <p class="text-xs text-slate-500 dark:text-slate-500 mt-1">Supports .docx, .txt and .csv files</p>
+        </div>
+
+        <div class="relative my-4 flex items-center justify-center">
+          <div class="border-t border-slate-200 dark:border-slate-700 w-full"></div>
+          <span class="bg-white dark:bg-slate-800 px-3 text-xs text-slate-400 font-medium uppercase absolute">Or paste text</span>
+        </div>
+
+        <div>
+          <textarea 
+            #textInput
+            rows="4" 
+            placeholder="Paste your questions here... e.g.&#10;51. To meet a deadline&#10;A) Option 1&#10;B) Option 2" 
+            class="w-full text-xs p-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500"
+          ></textarea>
+          <button 
+            (click)="parseFullText(textInput.value)" 
+            class="mt-2 w-full py-2 bg-slate-700 hover:bg-slate-800 dark:bg-slate-600 dark:hover:bg-slate-500 text-white font-medium text-sm rounded-lg transition"
+          >
+            Import Pasted Text
+          </button>
         </div>
       </div>
       

@@ -58,13 +58,22 @@ export class QuizCreatorComponent {
     }
   }
 
+  rawInputText = signal<string>('');
+
   handleFile(file: File) {
     this.error.set(null);
     this.questions.set([]);
 
-    if (file.type === 'text/csv') {
+    if (file.type === 'text/csv' || file.name.endsWith('.csv')) {
       const reader = new FileReader();
       reader.onload = (e) => this.parseCSV(e.target?.result as string);
+      reader.readAsText(file);
+    } else if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target?.result as string;
+        this.parseFullText(text);
+      };
       reader.readAsText(file);
     } else if (file.name.endsWith('.docx') || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
       const reader = new FileReader();
@@ -78,7 +87,7 @@ export class QuizCreatorComponent {
       };
       reader.readAsArrayBuffer(file);
     } else {
-      this.error.set('Invalid file type. Please upload a CSV or DOCX file.');
+      this.error.set('Invalid file type. Please upload a TXT, CSV, or DOCX file.');
     }
   }
 
@@ -122,81 +131,113 @@ export class QuizCreatorComponent {
   }
   
   private parseDocxHtml(html: string) {
-    this.error.set(null);
-    const parsedQuestions: Question[] = [];
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = html;
 
-    const elements = Array.from(tempDiv.querySelectorAll('p, li'));
-    
-    if (elements.length === 0) {
+    const fullText = tempDiv.innerText || tempDiv.textContent || '';
+    if (!fullText.trim()) {
         this.error.set('Document appears to be empty or in an unsupported format.');
         return;
     }
 
-    let currentQuestion: { text: string; options: string[] } | null = null;
-    let questionIdCounter = 1;
+    this.parseFullText(fullText);
+  }
 
-    // Regex to detect common list markers (-, *, •, 1., a), etc.) as per parsing rules.
-    const answerMarkerRegex = /^\s*(-|\*|•|([a-zA-Z0-9]+[.)]))\s+/;
-
-    for (const el of elements) {
-        let text = (el as HTMLElement).innerText.trim();
-        if (!text) continue;
-
-        const isAnswer = answerMarkerRegex.test(text);
-
-        if (isAnswer) {
-            // Rule: This is an answer line.
-            if (currentQuestion) {
-                // Rule: Strip the marker and leading space to get clean answer text.
-                const cleanOption = text.replace(answerMarkerRegex, '');
-                currentQuestion.options.push(cleanOption);
-            }
-            // If an answer is found without a preceding question, it's ignored.
-        } else {
-            // Rule: This is a question line (not starting with an answer marker).
-            
-            // First, if we have a complete question block, save it before starting a new one.
-            // This correctly groups the previous question with its answers.
-            if (currentQuestion && currentQuestion.options.length > 0) {
-                parsedQuestions.push({
-                    id: questionIdCounter++,
-                    text: currentQuestion.text,
-                    options: currentQuestion.options,
-                    correctAnswers: [],
-                    type: 'SINGLE',
-                });
-                currentQuestion = null; // Reset for the next block.
-            }
-
-            // Now, process the current line as part of a question.
-            if (currentQuestion) {
-                // Rule: Support for multi-line questions. Append to the current question.
-                currentQuestion.text += '\n' + text;
-            } else {
-                // This is the start of a new question block.
-                currentQuestion = { text: text, options: [] };
-            }
-        }
+  parseFullText(rawText: string) {
+    this.error.set(null);
+    if (!rawText || !rawText.trim()) {
+      this.error.set('No text provided to parse.');
+      return;
     }
 
-    // Add the last question block if it exists at the end of the document.
-    if (currentQuestion && currentQuestion.options.length > 0) {
-        parsedQuestions.push({
+    const normalizedText = rawText.replace(/\xa0/g, ' ').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const lines = normalizedText.split('\n');
+
+    const parsedQuestions: Question[] = [];
+    let currentQuestion: { text: string; options: string[]; correctAnswers: number[] } | null = null;
+    let questionIdCounter = 1;
+
+    // Matches numbers like "51. ", "1. ", "Вопрос 1: ", "Question 12."
+    const questionNumberRegex = /^\s*(\d+[\.\:]|Вопрос\s*\d+[\.\:]?|Question\s*\d+[\.\:]?)\s+/i;
+
+    const isOptionLine = (line: string): { isOption: boolean; cleanOption: string; isCorrect: boolean } => {
+      const trimmed = line.trim();
+      if (!trimmed) return { isOption: false, cleanOption: '', isCorrect: false };
+
+      let isCorrect = false;
+      let textToTest = trimmed;
+
+      if (/^[\+\*]\s*/.test(textToTest)) {
+        isCorrect = true;
+        textToTest = textToTest.replace(/^[\+\*]\s*/, '');
+      }
+
+      // Option markers: A), B), C), D), E), a., b., А), В), Г) (Latin & Cyrillic), 1), 2), -, *, •
+      const optionMarkerRegex = /^([a-zA-ZА-Яа-яЁё]\s*[\.\)]|\d+\)|[-*•])[\s\+\*]*/;
+
+      if (optionMarkerRegex.test(textToTest)) {
+        if (/^([a-zA-ZА-Яа-яЁё]\s*[\.\)]|\d+\))\s*[\*\+]/.test(textToTest)) {
+          isCorrect = true;
+        }
+        const cleanOption = textToTest.replace(optionMarkerRegex, '').trim();
+        return { isOption: true, cleanOption, isCorrect };
+      }
+
+      return { isOption: false, cleanOption: trimmed, isCorrect: false };
+    };
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+
+      const optionInfo = isOptionLine(line);
+
+      if (optionInfo.isOption && currentQuestion) {
+        currentQuestion.options.push(optionInfo.cleanOption);
+        if (optionInfo.isCorrect) {
+          currentQuestion.correctAnswers.push(currentQuestion.options.length - 1);
+        }
+      } else {
+        if (currentQuestion && currentQuestion.options.length > 0) {
+          parsedQuestions.push({
             id: questionIdCounter++,
             text: currentQuestion.text,
             options: currentQuestion.options,
-            correctAnswers: [],
-            type: 'SINGLE',
-        });
+            correctAnswers: currentQuestion.correctAnswers,
+            type: currentQuestion.correctAnswers.length > 1 ? 'MULTIPLE' : 'SINGLE',
+          });
+          currentQuestion = null;
+        }
+
+        const cleanQuestionText = line.replace(questionNumberRegex, '').trim();
+
+        if (currentQuestion) {
+          currentQuestion.text += '\n' + cleanQuestionText;
+        } else {
+          currentQuestion = {
+            text: cleanQuestionText,
+            options: [],
+            correctAnswers: []
+          };
+        }
+      }
+    }
+
+    if (currentQuestion && currentQuestion.options.length > 0) {
+      parsedQuestions.push({
+        id: questionIdCounter++,
+        text: currentQuestion.text,
+        options: currentQuestion.options,
+        correctAnswers: currentQuestion.correctAnswers,
+        type: currentQuestion.correctAnswers.length > 1 ? 'MULTIPLE' : 'SINGLE',
+      });
     }
 
     if (parsedQuestions.length === 0) {
-        this.error.set('No valid questions found. A question should be a line of text, followed by a list of answers starting with markers like -, *, 1., or a).');
-        this.questions.set([]);
+      this.error.set('No valid questions found. Ensure questions are numbered (e.g. 51. Text) and options start with A), B), C), D), E), -, *, or 1).');
+      this.questions.set([]);
     } else {
-        this.questions.set(parsedQuestions);
+      this.questions.set(parsedQuestions);
     }
   }
 
